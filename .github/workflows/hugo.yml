@@ -36,6 +36,9 @@ jobs:
       - name: Build
         run: hugo --minify
 
+      - name: Build static search index
+        run: npx --yes pagefind@1.5.2 --site public
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

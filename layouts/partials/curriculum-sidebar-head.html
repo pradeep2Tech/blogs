@@ -430,5 +430,40 @@
       padding: 1rem 1rem 2rem;
     }
   }
+
+  /* Editorial handbook shell: retain navigation structure without dashboard chrome. */
+  .ekh-book-layout {
+    max-width: 1320px;
+    margin: 0 auto 3rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--theme);
+  }
+  .ekh-sidebar {
+    background: var(--theme);
+    border-right: 1px solid var(--border);
+  }
+  .ekh-sidebar-head {
+    padding: 1.35rem 1rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--theme);
+  }
+  .ekh-sidebar-home { margin-bottom: .55rem; font-size: .66rem; }
+  .ekh-sidebar-title { color: var(--primary); font-size: .9rem; letter-spacing: -.01em; }
+  .ekh-sidebar-nav { padding: .8rem .65rem 1.5rem; }
+  .ekh-sidebar-module { margin: .15rem 0 .7rem; border: 0; background: transparent; }
+  .ekh-sidebar-module-title { padding: .5rem .45rem; color: var(--secondary); font-size: .68rem; letter-spacing: .045em; text-transform: uppercase; }
+  .ekh-sidebar-module-title::before { font-size: .62rem; }
+  .ekh-sidebar-module-body { padding: 0 0 .25rem; }
+  .ekh-sidebar-submodule { background: transparent; }
+  .ekh-sidebar-link { padding: .42rem .55rem; border-radius: 6px; font-size: .76rem; }
+  .ekh-sidebar-link.is-active { background: color-mix(in srgb, var(--ekh-accent) 9%, var(--theme)); box-shadow: inset 2px 0 0 var(--ekh-accent); }
+  .ekh-book-main { padding: 2.1rem clamp(1.5rem, 4vw, 4rem) 3rem; }
+  @media (max-width: 960px) {
+    .ekh-book-layout { margin-top: 0; }
+    .ekh-sidebar { background: var(--entry); }
+    .ekh-book-main { padding: 1.25rem max(1rem, 4vw) 2.5rem; }
+  }
 </style>
 {{- end -}}

@@ -1,46 +1,83 @@
 {{- $sections := hugo.Data.curriculum_sections.sections | default slice -}}
 {{- $groups := hugo.Data.curriculum_sections.groups | default slice -}}
-{{- if gt (len $sections) 0 -}}
-<div class="ekh-hub" aria-label="Curriculum">
-  {{- range $groups -}}
-    {{- $groupId := .id -}}
-    {{- $groupLabel := .label -}}
-    {{- $groupAccent := .accent | default "#4f46e5" -}}
-    {{- $groupSections := slice -}}
-    {{- range $sections -}}
-      {{- if eq .group $groupId -}}
-        {{- $groupSections = $groupSections | append . -}}
-      {{- end -}}
-    {{- end -}}
-    {{- if gt (len $groupSections) 0 -}}
-  <section class="ekh-group ekh-group--{{ $groupId }}" aria-labelledby="ekh-group-{{ $groupId }}" style="--ekh-accent: {{ $groupAccent }};">
-    <div class="ekh-group-head">
-      <span class="ekh-group-dot" aria-hidden="true"></span>
-      <h2 class="ekh-group-title" id="ekh-group-{{ $groupId }}">{{ $groupLabel }}</h2>
+{{- $pages := where site.RegularPages "Draft" false -}}
+{{- $articleCount := len $pages -}}
+{{- $years := 1 -}}
+{{- with $pages.ByDate -}}{{- $earliest := index . 0 -}}{{- $years = add (sub now.Year $earliest.Date.Year) 1 -}}{{- end -}}
+{{- $topicTotal := 0 -}}
+{{- range $sections -}}{{- $topicTotal = add $topicTotal (partial "curriculum-topic-count.html" (dict "slug" .slug)) -}}{{- end -}}
+{{- $handbookSlugs := slice "system-design" "microservices" "java-engineering" "spring-boot" "kafka-handbook" "kubernetes-handbook" "database-handbook" "ai-for-engineers" -}}
+
+<div class="home-platform">
+  <section class="home-hero" aria-labelledby="home-hero-title">
+    <div class="home-hero-copy">
+      <p class="home-eyebrow"><span aria-hidden="true"></span> Engineering Knowledge Base</p>
+      <h1 id="home-hero-title">Architecture knowledge for building <em>scalable software systems</em></h1>
+      <p class="home-hero-description">Curated engineering notes on system design, microservices, Java, cloud, databases, security, and applied AI—organized for working engineers, technical leads, and architects.</p>
+      <div class="home-hero-actions">
+        <a class="home-button home-button--primary" href="#learning-paths">Explore Curriculum <span aria-hidden="true">→</span></a>
+        <a class="home-button home-button--secondary" href="#all-topics">Browse All Topics</a>
+      </div>
+      <dl class="home-stats" aria-label="Knowledge base statistics">
+        <div><dt>{{ len $sections }}</dt><dd>Handbooks</dd></div>
+        <div><dt>{{ $topicTotal }}</dt><dd>Topics</dd></div>
+        <div><dt>{{ $articleCount }}</dt><dd>Articles</dd></div>
+        <div><dt>{{ $years }}+</dt><dd>Years of Notes</dd></div>
+      </dl>
     </div>
-    <nav class="curriculum-grid" aria-label="{{ $groupLabel }}">
-      {{- range $groupSections -}}
-        {{- $slug := .slug -}}
-        {{- $menuLabel := .menuLabel -}}
-        {{- $page := or (site.GetPage (printf "/%s/" $slug)) (site.GetPage (printf "/%s" $slug)) (site.GetPage $slug) -}}
-        {{- with $page -}}
-          {{- $topicCount := partial "curriculum-topic-count.html" (dict "slug" $slug) -}}
-      <a class="curriculum-card" href="{{ .RelPermalink }}">
-        <span class="curriculum-card-accent" aria-hidden="true"></span>
-        <div class="curriculum-card-body">
-          <h3 class="curriculum-card-title">{{ $menuLabel | default .Title }}</h3>
-          <p class="curriculum-card-meta">
-            <span class="curriculum-card-badge">{{ $topicCount }}</span>
-            {{ cond (eq $topicCount 1) "topic" "topics" }}
-          </p>
-        </div>
-        <span class="curriculum-card-arrow" aria-hidden="true">→</span>
-      </a>
-        {{- end -}}
+    <div class="home-architecture" aria-label="Architecture diagram showing a scalable software platform">
+      <div class="architecture-orbit architecture-orbit--one" aria-hidden="true"></div><div class="architecture-orbit architecture-orbit--two" aria-hidden="true"></div>
+      <div class="architecture-node architecture-node--client"><span>01</span>Client</div><div class="architecture-node architecture-node--gateway"><span>02</span>API Gateway</div>
+      <div class="architecture-core"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Zm0 4.5 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg><strong>Platform</strong><small>Scalable systems</small></div>
+      <div class="architecture-node architecture-node--services"><span>03</span>Services</div><div class="architecture-node architecture-node--data"><span>04</span>Data Layer</div>
+      <svg class="architecture-lines" viewBox="0 0 560 460" preserveAspectRatio="none" aria-hidden="true"><path d="M92 78 C190 78 166 176 242 196 M470 94 C385 94 402 170 318 198 M84 354 C174 354 168 278 242 250 M476 360 C390 360 395 280 320 250"/><circle cx="242" cy="196" r="4"/><circle cx="318" cy="198" r="4"/><circle cx="242" cy="250" r="4"/><circle cx="320" cy="250" r="4"/></svg>
+      <p class="architecture-caption"><span></span> Patterns · Trade-offs · Production</p>
+    </div>
+  </section>
+
+  <section class="home-section" id="handbooks" aria-labelledby="handbooks-title">
+    <div class="home-section-heading"><div><p class="home-kicker">Core library</p><h2 id="handbooks-title">Explore by handbook</h2></div><p>Deep, practical guides built around the decisions engineers make in real systems.</p></div>
+    <div class="handbook-grid">
+      {{- range $handbookSlugs -}}
+        {{- $slug := . -}}{{- $config := dict -}}{{- range $sections }}{{ if eq .slug $slug }}{{ $config = . }}{{ end }}{{ end -}}
+        {{- $page := site.GetPage (printf "/%s/" $slug) -}}{{- with $page -}}{{- $count := partial "curriculum-topic-count.html" (dict "slug" $slug) -}}
+      <a class="handbook-card handbook-card--{{ $slug }}" href="{{ .RelPermalink }}">
+        <span class="handbook-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Zm0 16A2.5 2.5 0 0 1 6.5 19H20M8 7h8M8 11h6"/></svg></span>
+        <span class="handbook-card-copy"><span class="handbook-card-title">{{ $config.menuLabel | default .Title }}</span><span class="handbook-card-description">{{ .Description | default .Summary | plainify | truncate 108 }}</span><span class="handbook-card-meta">{{ $count }} {{ cond (eq $count 1) "topic" "topics" }} <b aria-hidden="true">→</b></span></span>
+      </a>{{- end -}}{{- end -}}
+    </div>
+  </section>
+
+  <section class="home-section home-featured" id="featured-articles" aria-labelledby="featured-title">
+    <div class="home-section-heading"><div><p class="home-kicker">Recently updated</p><h2 id="featured-title">Featured articles</h2></div><p>Fresh notes and production-focused explainers from across the knowledge base.</p></div>
+    <div class="featured-grid">
+      {{- range first 6 $pages.ByDate.Reverse -}}{{- $category := .Section | humanize | title -}}{{- with index (.Params.categories | default slice) 0 }}{{ $category = . }}{{ end -}}
+      <article class="featured-card"><a class="featured-card-link" href="{{ .RelPermalink }}" aria-label="Read {{ .Title }}"></a><p class="featured-category">{{ $category }}</p><h3>{{ .Title }}</h3><p class="featured-description">{{ .Description | default .Summary | plainify | truncate 145 }}</p><footer><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time><span>{{ .ReadingTime }} min read</span></footer></article>
       {{- end -}}
+    </div>
+  </section>
+
+  <section class="home-section" id="learning-paths" aria-labelledby="paths-title">
+    <div class="home-section-heading"><div><p class="home-kicker">Guided study</p><h2 id="paths-title">Choose a learning path</h2></div><p>Move from foundations to architecture decisions with a clear sequence.</p></div>
+    <div class="path-grid">
+      <a href="{{ with site.GetPage "/system-design/" }}{{ .RelPermalink }}{{ end }}" class="path-card"><span class="path-number">01</span><span><strong>System Design Roadmap</strong><small>Foundations → distributed systems → case studies</small></span><b aria-hidden="true">↗</b></a>
+      <a href="{{ with site.GetPage "/microservices/" }}{{ .RelPermalink }}{{ end }}" class="path-card"><span class="path-number">02</span><span><strong>Microservices Journey</strong><small>Boundaries → communication → resilience</small></span><b aria-hidden="true">↗</b></a>
+      <a href="{{ with site.GetPage "/java-engineering/" }}{{ .RelPermalink }}{{ end }}" class="path-card"><span class="path-number">03</span><span><strong>Backend Developer Path</strong><small>Java → Spring → data → distributed systems</small></span><b aria-hidden="true">↗</b></a>
+      <a href="{{ with site.GetPage "/kubernetes-handbook/" }}{{ .RelPermalink }}{{ end }}" class="path-card"><span class="path-number">04</span><span><strong>DevOps &amp; Platform Path</strong><small>Cloud → containers → Kubernetes → operations</small></span><b aria-hidden="true">↗</b></a>
+    </div>
+  </section>
+
+  <section class="home-section home-all-topics" id="all-topics" aria-labelledby="all-topics-title">
+    <div class="home-section-heading home-section-heading--compact"><div><p class="home-kicker">Full curriculum</p><h2 id="all-topics-title">Browse all topics</h2></div><button class="home-text-button" type="button" data-global-search-open>Search the library <span aria-hidden="true">Ctrl K</span></button></div>
+    <nav class="topic-cloud" aria-label="All curriculum topics">
+      {{- range $groups -}}{{- $groupId := .id -}}<div class="topic-group"><h3>{{ .label }}</h3><div>{{- range $sections -}}{{- if eq .group $groupId -}}{{- $page := site.GetPage (printf "/%s/" .slug) -}}{{- with $page -}}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{- end -}}{{- end -}}{{- end -}}</div></div>{{- end -}}
     </nav>
   </section>
-    {{- end -}}
-  {{- end -}}
+
+  <section class="home-quick" id="quick-links" aria-labelledby="quick-title"><div><p class="home-kicker">Shortcuts</p><h2 id="quick-title">Find what you need, faster</h2></div><nav aria-label="Quick links">
+    <a href="{{ with site.GetPage "/java-engineering/" }}{{ .RelPermalink }}{{ end }}">Cheat Sheets <span>→</span></a><a href="{{ with site.GetPage "/design-patterns/" }}{{ .RelPermalink }}{{ end }}">Architecture Patterns <span>→</span></a><a href="{{ with site.GetPage "/technology-playbook/" }}{{ .RelPermalink }}{{ end }}">Technology Decisions <span>→</span></a><a href="{{ with site.GetPage "/interview-prep/" }}{{ .RelPermalink }}{{ end }}">Interview Questions <span>→</span></a>
+  </nav></section>
+
+  <section class="home-newsletter" aria-labelledby="newsletter-title"><div><p class="home-kicker">Occasional field notes</p><h2 id="newsletter-title">Engineering ideas worth keeping</h2><p>New architecture notes, mental models, and practical guides. No noise.</p></div><form action="#" onsubmit="return false" aria-label="Newsletter preview"><label class="sr-only" for="newsletter-email">Work email address</label><input id="newsletter-email" type="email" autocomplete="email" placeholder="you@company.com" disabled><button type="button" disabled>Coming soon</button></form></section>
+  <div class="home-about" id="about"><p><strong>Pradeep CS — Engineering Notes</strong> is a growing, practitioner-led knowledge base for designing and operating modern software systems.</p><a href="#top">Back to top ↑</a></div>
 </div>
-{{- end -}}

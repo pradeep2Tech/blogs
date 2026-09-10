@@ -15,7 +15,7 @@
       {{- end }}
     </h1>
     {{- if .Description }}
-    <div class="post-description">
+    <div class="post-description" data-pagefind-meta="description">
       {{ .Description }}
     </div>
     {{- end }}
@@ -34,7 +34,7 @@
   {{- partial "accordion-controls.html" . -}}
 
   {{- if .Content }}
-  <div class="post-content">
+  <div class="post-content" data-pagefind-body>
     {{- if not (.Param "disableAnchoredHeadings") }}
     {{- partial "anchored_headings.html" .Content -}}
     {{- else }}{{ .Content }}{{ end }}

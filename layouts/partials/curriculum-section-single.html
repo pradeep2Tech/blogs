@@ -6,8 +6,10 @@
 
 {{- partial "curriculum-book-open.html" $page -}}
 
-<article class="post-single ekh-article">
+<article class="post-single ekh-article" data-pagefind-meta="handbook:{{ $section | humanize | title }}">
+  <div class="ekh-reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
   <header class="post-header ekh-page-header">
+    {{- partial "breadcrumbs.html" $page -}}
     <h1 class="post-title entry-hint-parent">
       {{ $page.Title }}
       {{- if $page.Draft -}}
@@ -19,11 +21,13 @@
       {{- end -}}
     </h1>
     {{- if $page.Description -}}
-    <div class="post-description">{{ $page.Description }}</div>
+    <div class="post-description" data-pagefind-meta="description">{{ $page.Description }}</div>
     {{- end -}}
     {{- if not ($page.Param "hideMeta") -}}
-    <div class="post-meta">
-      {{- partial "post_meta.html" $page -}}
+    <div class="post-meta ekh-article-meta">
+      <span>Updated <time datetime="{{ $page.Lastmod.Format "2006-01-02" }}">{{ $page.Lastmod.Format "Jan 2, 2006" }}</time></span>
+      <span aria-hidden="true">·</span>
+      <span>{{ $page.ReadingTime }} min read</span>
       {{- partial "translation_list.html" $page -}}
       {{- partial "edit_post.html" $page -}}
       {{- partial "post_canonical.html" $page -}}
@@ -41,11 +45,24 @@
 
   {{- if $page.Content -}}
   {{- $flatQuickRef := or ($page.Param "cheatSheet") (strings.HasSuffix $section "-cheatsheet") (eq $section "java-engineering") (eq $section "spring-boot") (eq $section "kubernetes-handbook") -}}
-  <div class="post-content{{ if not $flatQuickRef }} sd-collapsible-content{{ else }} cs-quick-ref{{ end }}">
+  <div class="post-content ekh-document-content{{ if $flatQuickRef }} cs-quick-ref{{ end }}" data-pagefind-body>
     {{- if not ($page.Param "disableAnchoredHeadings") -}}
     {{- partial "anchored_headings.html" $page.Content -}}
     {{- else -}}{{- $page.Content -}}{{- end -}}
   </div>
+  {{- end -}}
+
+  {{- $related := where site.RegularPages "Section" $section -}}
+  {{- $related = where $related "RelPermalink" "ne" $page.RelPermalink -}}
+  {{- if gt (len $related) 0 -}}
+  <aside class="ekh-related" aria-labelledby="ekh-related-title">
+    <div class="ekh-related-heading"><span>Continue learning</span><h2 id="ekh-related-title">Related topics</h2></div>
+    <div class="ekh-related-grid">
+      {{- range first 3 $related.ByDate.Reverse -}}
+      <a href="{{ .RelPermalink }}"><strong>{{ .Params.shortTitle | default .Title }}</strong><span>{{ .Description | default .Summary | plainify | truncate 92 }}</span><b aria-hidden="true">→</b></a>
+      {{- end -}}
+    </div>
+  </aside>
   {{- end -}}
 
   <footer class="post-footer">
