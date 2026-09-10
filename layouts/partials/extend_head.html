@@ -1,3 +1,4 @@
+{{- if eq .Kind "page" -}}
 {{- partial "diagram-lightbox-head.html" . -}}
 {{- partial "section-collapsible-head.html" . -}}
 {{- with resources.Get "css/accordion-controller.css" -}}
@@ -8,6 +9,7 @@
 {{- partial "code-tabs-head.html" . -}}
 {{- partial "playbook-shortcodes-head.html" . -}}
 {{- partial "java-cheatsheet-shortcodes-head.html" . -}}
+{{- end -}}
 {{- partial "home-curriculum-head.html" . -}}
 {{- partial "curriculum-nav-head.html" . -}}
 {{- partial "curriculum-sidebar-head.html" . -}}

@@ -25,7 +25,7 @@ Both typically delegate to shared partials:
 | Partial | Purpose |
 |---------|---------|
 | `curriculum-module-list.html` | Renders module-grouped topic list on `_index.md` |
-| `curriculum-section-single.html` | Wraps single page content + TOC |
+| `curriculum-section-single.html` | Wraps single page content, metadata, related topics, and previous/next navigation |
 | `section-nav.html` | Prev/next from `data/<section>_order.yaml` |
 | `curriculum-sidebar-head.html` | Left sidebar module tree |
 | `section-collapsible.html` | Collapsible `###` sections (playbooks) |
@@ -44,7 +44,6 @@ Both typically delegate to shared partials:
 ```mermaid
 flowchart LR
   CS[curriculum_sections.yaml] --> Home[home-curriculum.html]
-  CS --> Menu[curriculum-menu-items.html]
   SB[curriculum_sidebar.yaml] --> Sidebar[curriculum-sidebar-head.html]
   Mod["*_modules.yaml"] --> Sidebar
   Ord["*_order.yaml"] --> Nav[section-nav.html]

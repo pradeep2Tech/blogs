@@ -1,3 +1,4 @@
+{{- if eq .Kind "page" -}}
 <div id="diagram-modal" class="diagram-modal" role="dialog" aria-modal="true" aria-label="Diagram viewer" hidden>
   <div class="diagram-modal-backdrop" data-diagram-close></div>
   <div class="diagram-modal-toolbar">
@@ -24,6 +25,7 @@
 {{- with resources.Get "js/code-tabs.js" -}}
   {{- $js := . | minify | fingerprint -}}
   <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end -}}
 {{- end -}}
 
 <script type="module">
